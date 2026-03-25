@@ -73,7 +73,7 @@ Return ONLY valid JSON. No markdown, no explanation."""
                 user_content += f"\nAdditional context: {brand_description}"
 
             message = client.messages.create(
-                model="claude-opus-4-6",
+                model="claude-sonnet-4-6",
                 max_tokens=4096,
                 messages=[
                     {
@@ -83,7 +83,14 @@ Return ONLY valid JSON. No markdown, no explanation."""
                 ]
             )
 
-            brand_kit_json = message.content[0].text
+            brand_kit_json = message.content[0].text.strip()
+            # Limpiar markdown si viene envuelto en ```json
+            if brand_kit_json.startswith("```"):
+                brand_kit_json = brand_kit_json.split("```")[1]
+                if brand_kit_json.startswith("json"):
+                    brand_kit_json = brand_kit_json[4:]
+                brand_kit_json = brand_kit_json.strip()
+
             # Validar que es JSON válido
             json.loads(brand_kit_json)
 
@@ -187,7 +194,7 @@ _agency_internal_notes, scene_production_params (with talent_identity_lock), sce
 The prompt field must be a single detailed string combining all visual elements — this string will be sent directly to Gemini image generation."""
 
             message = client.messages.create(
-                model="claude-opus-4-6",
+                model="claude-sonnet-4-6",
                 max_tokens=3000,
                 messages=[
                     {"role": "user", "content": user_prompt}
@@ -195,7 +202,13 @@ The prompt field must be a single detailed string combining all visual elements 
                 system=self.SYSTEM_PROMPT
             )
 
-            brief_json_str = message.content[0].text
+            brief_json_str = message.content[0].text.strip()
+            # Limpiar markdown si viene envuelto en ```json
+            if brief_json_str.startswith("```"):
+                brief_json_str = brief_json_str.split("```")[1]
+                if brief_json_str.startswith("json"):
+                    brief_json_str = brief_json_str[4:]
+                brief_json_str = brief_json_str.strip()
             brief = json.loads(brief_json_str)
             log.append("✅ Production brief generado")
 
